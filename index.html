@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f3ece0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -16,7 +16,9 @@
 :root{--bg:#f3ece0;--panel:#fbf7f0;--line:#e2d8c6;--txt:#1a1712;--mut:#5c5345;--sub:#463e32;--g:#1f6b3f;--r:#a8341f;--y:#80520a;--gb:#7fbf95;--rb:#e98a7d;--yb:#e8bf5f;--c:#e7ddcc;--on:#fbf7f0;--tabon:#e7ddcc;--tabmut:#6f6556;--toast:#fffaf3;--grab:#cbbfa9;--shade:rgba(60,45,25,.35);--shadow:0 10px 30px rgba(80,60,30,.18);--ch:#3f6ea3;--s1:#2f6bc4;--s2:#d9822b;--s3:#7a5bbf;color-scheme:light}
 [data-theme=dark]{--bg:#151618;--panel:#1d1e21;--line:#2b2c30;--txt:#ececec;--mut:#85878d;--sub:#a4a6ac;--g:#00ba4a;--r:#ff3b30;--y:#ffb020;--gb:#00ba4a;--rb:#ff3b30;--yb:#ffb020;--c:#38393d;--on:#111;--tabon:#2a2b2f;--tabmut:#6c6e74;--toast:#2d2e32;--grab:#55565b;--shade:rgba(0,0,0,.55);--shadow:0 10px 30px rgba(0,0,0,.5);--ch:#7fb0ff;--s1:#3987e5;--s2:#d95926;--s3:#9a6fdc;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:15px;line-height:1.35;touch-action:manipulation}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:15px;line-height:1.35;touch-action:pan-y;overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{font-size:16px!important}
+.chips{touch-action:pan-x pan-y}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
 button:active,.cr:active,.ln:active{opacity:.55}
 #app{max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
@@ -990,6 +992,12 @@ window.addEventListener('error',e=>{ui.banner='Erro: '+(e.message||'desconhecido
 window.addEventListener('unhandledrejection',e=>{ui.banner='Erro: '+((e.reason&&e.reason.message)||e.reason||'desconhecido');try{render()}catch(_){}});
 applyTheme();render();init();
 if(typeof claude==='undefined'&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+(function(){var d=document,o={passive:false};
+['gesturestart','gesturechange','gestureend'].forEach(function(e){d.addEventListener(e,function(x){x.preventDefault()},o)});
+d.addEventListener('touchmove',function(x){if(x.touches.length>1)x.preventDefault()},o);
+})();
 </script>
 </body>
 </html>
