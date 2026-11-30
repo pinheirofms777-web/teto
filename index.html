@@ -255,7 +255,7 @@ function applyDoc(id,d){
   const m=/^(p[12])-(.+)$/.exec(id);if(!m)return;
   const X=P[m[1]],r=m[2];
   if(r==='meta'){
-    if(Array.isArray(d.cats))X.cats=d.cats;
+    if(Array.isArray(d.cats))X.cats=d.cats.map(c=>c&&c.e==='🏷️'&&/cart[aã]o|cr[eé]dito/i.test(c.name||'')?{...c,e:'💳'}:c);
     if(d.budgets&&typeof d.budgets==='object')X.budgets=d.budgets;
     if(Array.isArray(d.sources))X.sources=d.sources;
     if(d.incExp&&typeof d.incExp==='object')X.incExp=d.incExp;
@@ -794,7 +794,7 @@ function render(){
   $('#app').innerHTML=tk+(ui.banner?`<div class="banner">${esc(ui.banner)}</div>`:'')+v;
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tab));
 }
-const EMO=['🍽️','🛒','🧴','👕','💄','🥂','💊','📚','💡','🚆','📱','🏠','🐶','🎮','🎁','✈️','🏋️','☕','🔧','🏷️'];
+const EMO=['🍽️','🛒','🧴','👕','💄','🥂','💊','📚','💡','🚆','📱','🏠','🐶','🎮','🎁','✈️','🏋️','☕','🔧','💳','🏷️'];
 const SEMO=['💼','🩺','🤝','📈','🎁','🏦','💻','🏠','🐷','💰','🧾','🏷️'];
 function freeTxt(sh){
   const I=incTot(ui.ym);if(!I.base)return 'Cadastre sua renda na aba Renda para ver quanto ainda pode distribuir.';
