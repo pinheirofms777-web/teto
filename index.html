@@ -160,7 +160,7 @@ const LEG={'i-mes':['Mesada','🐷'],'i-bon':['Bônus','🎁'],'i-seg':['Segundo
 /* dois perfis (p1, p2) com dados próprios + espaço do casal (C) */
 const blank=()=>({cats:DEF.map(([name,e,fixed],i)=>({id:'c'+i,name,e,fixed:!!fixed})),sources:SRC0.map(([id,name,e])=>({id,name,e})),incExp:{},budgets:{},months:{}});
 const P={p1:blank(),p2:blank()};
-let C={names:{p1:'Filippe',p2:'Sara'},wed:{date:'',goal:0,rate:'',items:[],aportes:[],scen:[]}};
+let C={names:{p1:'Filippe',p2:'Sara'},wed:{date:'',goal:0,base:0,rate:'',items:[],aportes:[],scen:[]}};
 let S=P.p1;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let THEME=lsGet('teto-theme')||'light',ME=lsGet('teto-me');
@@ -381,7 +381,7 @@ async function syConnect(repoIn,tokIn){
     const has=Object.keys(P.p1.months).length||Object.keys(P.p2.months).length||C.wed.aportes.length;
     if(f.sha&&has&&!confirm('Já existem dados na nuvem. Os dados da nuvem vão substituir os deste aparelho. Continuar?'))return fail('Conexão cancelada.');
     if(!f.sha){for(const k of allKeys())SY.ts[k]=Date.now()}
-    else if(has){/* nuvem manda: zera o que é local */P.p1=blank();P.p2=blank();C={names:{p1:'Filippe',p2:'Sara'},wed:{date:'',goal:0,rate:'',items:[],aportes:[],scen:[]}};SY.ts={};S=P[ui.who]}
+    else if(has){/* nuvem manda: zera o que é local */P.p1=blank();P.p2=blank();C={names:{p1:'Filippe',p2:'Sara'},wed:{date:'',goal:0,base:0,rate:'',items:[],aportes:[],scen:[]}};SY.ts={};S=P[ui.who]}
     SY.ls&&SY.ls.setItem('teto-gh',JSON.stringify({repo,tok}));
     SY.msg='';ui.banner='';
     await sync();
@@ -678,7 +678,7 @@ const parseRate=v=>{const n=parseFloat(String(v||'').replace(',','.'));return is
 const ymDiff=(a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return (by-ay)*12+(bm-am)};
 const W=()=>C.wed;
 const tomb=id=>{const w=C.wed;w.del=(w.del||[]).concat(id).slice(-300)};
-const saved=()=>W().aportes.reduce((a,x)=>a+x.amt,0);
+const saved=()=>(W().base||0)+W().aportes.reduce((a,x)=>a+x.amt,0);
 const itemsBud=()=>W().items.reduce((a,x)=>a+(x.bud||0),0);
 const itemsPaid=()=>W().items.reduce((a,x)=>a+(x.paid||0),0);
 const goalOf=()=>W().goal||itemsBud();
@@ -737,7 +737,8 @@ function vWed(){
    ${w.date?` Casamento em ${fmtDate(w.date).split(' ·')[0]}/${w.date.slice(2,4)}${wn>0?` · faltam ${wn} ${wn===1?'mês':'meses'}`:''}.`:''}
    ${paid?`<br>Já pago a fornecedores ${brl(paid)} · saldo na reserva <b>${brl(s0-paid)}</b>.`:''}</div></div>`;
   const people=`<div class="row"><div class="lab">Aportes por pessoa</div><div style="margin-top:8px">
-   ${['p1','p2'].map(p=>`<div class="kv"><span>${esc(nm(p))}</span><b>${brl(by(p))} <small class="m" style="font-weight:400">· ${brl(byM(p))} este mês</small></b></div>`).join('')}</div></div>`;
+   ${['p1','p2'].map(p=>`<div class="kv"><span>${esc(nm(p))}</span><b>${brl(by(p))} <small class="m" style="font-weight:400">· ${brl(byM(p))} este mês</small></b></div>`).join('')}</div>
+   <button class="ln" data-act="wbase" style="margin-top:6px"><span class="t">Saldo já existente<small>valor que vocês já tinham; conta no juntado e não entra no extrato</small></span><span class="v">${brl(w.base||0)}</span><span class="ch">›</span></button></div>`;
   const form=ME?`<div class="row"><div class="lab">Lançar meu aporte (${esc(nm(ME))})</div>
    <div class="amt"><span>R$</span><input id="wamt" inputmode="numeric" placeholder="0,00" autocomplete="off"><button class="go" data-act="addap">Lançar</button></div>
    <div class="r2"><input class="in" id="wnote" placeholder="Nota (opcional)" autocomplete="off"><label class="dt" id="wdtl">Hoje<input type="date" id="wdt" value="${todayStr()}"></label></div>
@@ -843,6 +844,11 @@ function renderSheet(){
     <div><div class="fl" style="margin-top:0">Já pago</div><div class="amt"><span>R$</span><input id="wip" inputmode="numeric" placeholder="0,00" value="${esc(sh.paid)}"></div></div></div>
     <button class="btn" data-act="saveitem">Salvar</button>
     ${isNew?'':`<button class="btn d ${sh.confirm?'c':''}" data-act="delitem">${sh.confirm?'Toque de novo para apagar':'Apagar item'}</button>`}`;
+  }else if(sh.kind==='wbase'){
+    h=`<div class="sh"><b>Saldo já existente</b><button class="lnk" data-act="closesheet">Fechar</button></div>
+    <div class="s">Quanto vocês já têm guardado para o casamento antes dos aportes. Esse valor entra no total juntado, na meta e nos cenários, mas não vira gasto no extrato de ninguém. Os aportes novos somam a partir dele. Pode ajustar quando quiser.</div>
+    <div class="amt"><span>R$</span><input id="wbi" inputmode="numeric" placeholder="0,00" value="${esc(sh.amount)}"></div>
+    <button class="btn" data-act="savebase">Salvar</button>`;
   }else if(sh.kind==='wap'){
     h=`<div class="sh"><b>Editar aporte</b><button class="lnk" data-act="closesheet">Fechar</button></div>
     <div class="amt"><span>R$</span><input id="wea" inputmode="numeric" value="${esc(sh.amount)}"></div>
@@ -921,6 +927,8 @@ const A={
   emo:t=>{ui.sheet.e=t.dataset.e;renderSheet()},
   savecat:saveCat,savesrc:saveSrc,
   closesheet:()=>{backTo();renderSheet()},
+  wbase:()=>{ui.sheet={kind:'wbase',amount:toInput(W().base||0)};renderSheet()},
+  savebase:()=>{W().base=parseMoney(ui.sheet.amount);mark('casal');ui.sheet=null;renderAll()},
   syconnect:()=>syConnect(($('#syrepo')||$('#sheetrepo')||{}).value||'',($('#sytok')||$('#sheettok')||{}).value||''),
   syskip:()=>{ui.skipSync=true;renderAll()},
   sysync:()=>{sync();setToast({k:'g',h:'Sincronizando…'},2500);render()},
@@ -969,7 +977,7 @@ document.addEventListener('input',e=>{
   else if(id==='cn'&&sh)sh.name=e.target.value;
   else if(id==='se'&&sh)sh.exp=mask(e.target);
   else if(id==='sn'&&sh)sh.name=e.target.value;
-  else if(id==='wamt'||id==='wea'||id==='wib'||id==='wip'||id==='cfg'){const v=mask(e.target);if(sh){if(id==='wea')sh.amount=v;if(id==='wib')sh.bud=v;if(id==='wip')sh.paid=v;if(id==='cfg')sh.goal=v}}
+  else if(id==='wamt'||id==='wbi'||id==='wea'||id==='wib'||id==='wip'||id==='cfg'){const v=mask(e.target);if(sh){if(id==='wea'||id==='wbi')sh.amount=v;if(id==='wib')sh.bud=v;if(id==='wip')sh.paid=v;if(id==='cfg')sh.goal=v}}
   else if(sh&&(id==='wen'||id==='win'||id==='cfr'||id==='cn1'||id==='cn2')){({wen:()=>sh.note=e.target.value,win:()=>sh.name=e.target.value,cfr:()=>sh.rate=e.target.value,cn1:()=>sh.n1=e.target.value,cn2:()=>sh.n2=e.target.value})[id]()}
   else if(id==='sp1'||id==='sp2'||id==='srate'){const x=simDraft();if(id==='srate')x.rate=e.target.value.replace(/[^\d,.]/g,'');else x[id==='sp1'?'p1':'p2']=mask(e.target);const o=$('#simout');if(o)o.innerHTML=simOut();const c=$('#wchart');if(c)c.innerHTML=wedChart()}
 });
